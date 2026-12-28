@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xgo Crew Medical Assistant v1000.0</title>
+<style>
+:root{--bg:#070b10;--panel:#0d141d;--panel2:#111c28;--line:#22344a;--text:#e8f2fb;--muted:#9db4c8;--accent:#35d0ba;--amber:#ffb454;--red:#ff6b6b;--redbg:#2a0f14;--amberbg:#2a1d08;--ok:#7ee2a8}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;line-height:1.45}
+body.big{font-size:17px}
+body.contrast{--bg:#000;--panel:#000;--panel2:#0a0a0a;--line:#e8f2fb;--muted:#d7e6f2;--accent:#00ffd5}
+.rail{position:fixed;left:0;top:0;bottom:0;width:60px;background:#05080c;border-right:1px solid var(--line);overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:4px;padding:8px 4px;z-index:20;scrollbar-width:thin}
+.rail button{background:transparent;border:1px solid transparent;color:var(--muted);border-radius:10px;padding:8px 2px;cursor:pointer;font:inherit;font-size:10px;line-height:1.2;text-align:center;flex:0 0 auto}
+.rail button .ico{display:block;font-size:20px;line-height:1.1;color:var(--text)}
+.rail button.active{border-color:var(--accent);color:var(--accent);background:var(--panel2)}
+.rail button.active .ico{color:var(--accent)}
+main{margin-left:60px;padding:14px 14px 48px;max-width:880px}
+h1{font-size:21px;margin:2px 0 2px;letter-spacing:.02em}
+h2{font-size:17px;margin:18px 0 8px;color:var(--accent)}
+h3{font-size:15px;margin:14px 0 6px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+.panel{display:none}
+.panel.active{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.alert{border:2px solid var(--red);background:var(--redbg);border-radius:12px;padding:12px;margin:10px 0}
+.alert strong{color:var(--red)}
+.warn{border:1px solid var(--amber);background:var(--amberbg);border-radius:12px;padding:12px;margin:10px 0}
+.warn strong{color:var(--amber)}
+button.btn{background:var(--panel2);border:1px solid var(--accent);color:var(--text);border-radius:9px;padding:9px 12px;cursor:pointer;font:inherit;font-size:14px;margin:4px 4px 4px 0}
+button.btn:active{transform:translateY(1px)}
+button.btn.primary{background:var(--accent);color:#04211c;font-weight:700}
+button.btn.danger{border-color:var(--red);color:var(--red)}
+button.chip{background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:6px 11px;cursor:pointer;font:inherit;font-size:13px;margin:3px 3px 3px 0}
+button.chip.active{border-color:var(--accent);color:var(--accent)}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;background:#05080c;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:10px;font:inherit;font-size:15px}
+textarea{min-height:84px;resize:vertical}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:24px;color:var(--accent)}
+.stat span{font-size:12px;color:var(--muted)}
+.sym{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0;cursor:pointer}
+.sym input{width:auto;margin-top:3px;transform:scale(1.25)}
+.sym small{display:block;color:var(--muted)}
+.entry{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;background:var(--panel);word-break:break-word}
+.entry button{float:right}
+ul{margin:6px 0;padding-left:20px}
+li{margin:5px 0}
+.muted{color:var(--muted);font-size:13px}
+.err{color:var(--red);white-space:pre-wrap}
+.ok{color:var(--ok)}
+#toast{position:fixed;left:72px;right:12px;bottom:14px;background:var(--panel2);border:1px solid var(--accent);color:var(--text);border-radius:10px;padding:10px 12px;display:none;z-index:30}
+.fa-detail{display:none;margin-top:8px}
+.fa-detail.open{display:block}
+input[type=range]{padding:0}
+.price{color:var(--amber);font-weight:700}
+@media(max-width:430px){main{padding:12px 10px 48px}.grid{grid-template-columns:1fr 1fr}h1{font-size:19px}.rail{width:56px}main{margin-left:56px}#toast{left:66px}}
+@media print{.rail,#toast,button{display:none!important}main{margin-left:0}.panel{display:block!important}}
+
+/* Xgo SpaceX-Watch style pass: 3D watermark + spacey buttons + smaller clearer font */
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif!important;font-size:15.5px!important;font-weight:500;line-height:1.55!important;letter-spacing:.015em;color:#f8fbff}
+@media(max-width:640px){body{font-size:15px!important}}
+header,header.top,.hero{position:relative;overflow:hidden;isolation:isolate}
+.xgo-watermark{position:absolute;left:50%;top:50%;width:clamp(250px,68vw,390px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;opacity:.30;transform:translate(-50%,-50%) perspective(700px) rotateX(12deg) rotateY(-14deg);filter:drop-shadow(0 24px 34px rgba(0,0,0,.65)) drop-shadow(0 0 26px rgba(34,211,238,.55));-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 72%);mask-image:radial-gradient(circle,#000 55%,transparent 72%);pointer-events:none;z-index:0;animation:xgoFloat 8s ease-in-out infinite}
+@media(max-width:640px){.xgo-watermark{width:min(330px,86vw);opacity:.27}}
+@keyframes xgoFloat{0%,100%{transform:translate(-50%,-52%) perspective(700px) rotateX(12deg) rotateY(-14deg)}50%{transform:translate(-50%,-47%) perspective(700px) rotateX(8deg) rotateY(-6deg) scale(1.03)}}
+header>*{position:relative;z-index:2}
+h1{text-shadow:0 3px 14px rgba(0,0,0,.9),0 0 22px rgba(34,211,238,.35)}
+nav.rail,.rail{perspective:520px}
+nav.rail button,.rail button{position:relative;overflow:visible;color:#eaf6ff!important;font-size:11.5px!important;font-weight:700;text-shadow:0 1px 3px rgba(0,0,10,.9);background:radial-gradient(1.5px 1.5px at 18% 22%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 78% 30%,#bae6fd 50%,transparent 51%),radial-gradient(1.2px 1.2px at 62% 78%,#f0abfc 50%,transparent 51%),linear-gradient(145deg,rgba(168,85,247,.42),rgba(34,211,238,.28) 45%,rgba(3,12,24,.96))!important;border:1px solid rgba(103,232,249,.65)!important;border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(2,8,16,.85),0 4px 0 rgba(2,10,18,.95),0 9px 16px rgba(0,0,0,.5);transform-style:preserve-3d;transition:transform .22s cubic-bezier(.2,1.65,.35,1),box-shadow .22s;animation:railPopIn .48s cubic-bezier(.2,1.65,.35,1) backwards}
+@keyframes railPopIn{from{opacity:0;transform:translateY(12px) rotateX(-50deg) scale(.8)}60%{opacity:1;transform:translateY(-4px) rotateX(8deg) scale(1.07)}to{opacity:1;transform:none}}
+nav.rail button:hover,.rail button:hover,nav.rail button:focus-visible,.rail button:focus-visible{transform:translateY(-3px) rotateX(7deg) rotateY(-7deg) scale(1.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 0 rgba(2,10,18,.95),0 14px 22px rgba(0,0,0,.55),0 0 22px rgba(168,85,247,.65)}
+nav.rail button.on,.rail button.on,nav.rail button.active,.rail button.active{color:#fff!important;border-color:#fbbf24!important;transform:translateY(-2px) scale(1.04);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 5px 0 rgba(2,10,18,.95),0 12px 20px rgba(0,0,0,.55),0 0 18px rgba(251,191,36,.55)}
+.xgo-diagram{background:rgba(3,12,24,.72);border:1px solid rgba(103,232,249,.4);border-radius:16px;padding:14px;margin:14px 0}
+.xgo-diagram svg{width:100%;height:auto;display:block}
+.xgo-diagram figcaption{font-size:13px;opacity:.9;margin-top:8px}
+@media(prefers-reduced-motion:reduce){.xgo-watermark,nav.rail button,.rail button{animation:none!important;transition:none!important}}
+main{position:relative;overflow:hidden}.xgo-watermark{top:175px}main>*{position:relative;z-index:2}main>.xgo-watermark{position:absolute;z-index:0}</style>
+</head>
+<body>
+<nav class="rail" aria-label="Sections">
+  <button data-panel="home" class="active"><span class="ico">⚠</span>Alert</button>
+  <button data-panel="checklist"><span class="ico">✓</span>Check</button>
+  <button data-panel="vitals"><span class="ico">♥</span>Vitals</button>
+  <button data-panel="firstaid"><span class="ico">✚</span>First aid</button>
+  <button data-panel="escalate"><span class="ico">☎</span>Escalate</button>
+  <button data-panel="log"><span class="ico">≡</span>Log</button>
+  <button data-panel="guide"><span class="ico">?</span>Guide</button>
+</nav>
+<main>
+  <img class="xgo-watermark" src="data:image/webp;base64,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" alt="" aria-hidden="true" title="AI-generated illustration"><h1>Xgo Crew Medical Assistant</h1>
+  <p class="sub">v1000.0 · Educational checklist &amp; log for space crew · Offline / local only · <span class="price">US$19</span> · <span id="clock">—</span></p>
+
+  <!-- HOME -->
+  <section class="panel active" id="panel-home">
+    <div class="alert" role="alert">
+      <strong>⚠ NOT MEDICAL ADVICE. NOT A DIAGNOSIS. NOT TREATMENT.</strong>
+      <p>This is an educational checklist and note-taking log only. It does
+      <strong>not</strong> diagnose, treat, triage or replace a flight surgeon,
+      doctor, nurse, paramedic or emergency service. It produces
+      <strong>no diagnosis</strong> and no treatment recommendation.</p>
+      <p><strong>In an emergency, contact professionals immediately</strong> —
+      your flight surgeon / mission control medical team, or on Earth call
+      emergency services (000 in Australia, 911 in the USA, or your local
+      emergency number). Do not delay getting help to fill in this app.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="stat-symptoms">0</b><span>symptoms ticked</span></div>
+      <div class="stat"><b id="stat-severity">0</b><span>self-rated severity / 10</span></div>
+      <div class="stat"><b id="stat-vitals">0</b><span>vitals entries logged</span></div>
+      <div class="stat"><b id="stat-log">0</b><span>total log entries</span></div>
+    </div>
+    <div class="card">
+      <h2>Start here</h2>
+      <p class="muted">Tick what you notice, write down vitals you measured
+      yourself, then share the exported log with a medical professional.
+      The app records your words — it does not interpret them.</p>
+      <button class="btn primary" id="go-checklist">✓ Symptom checklist</button>
+      <button class="btn" id="go-escalate">☎ When to escalate</button>
+      <button class="btn" id="go-firstaid">✚ First-aid education</button>
+      <button class="btn" id="load-demo">Load demo example</button>
+      <button class="btn danger" id="clear-all-home">Clear all my data</button>
+    </div>
+    <div class="warn"><strong>Privacy:</strong> everything stays on this
+    device (browser local storage). No network, no accounts, no sending.
+    Use initials instead of full names, and clear the data when done.</div>
+  </section>
+
+  <!-- CHECKLIST -->
+  <section class="panel" id="panel-checklist">
+    <div class="alert"><strong>Reminder:</strong> ticking boxes here is
+    self-reporting for a professional to review. It is <strong>not</strong>
+    medical advice, diagnosis or treatment. Emergencies: contact your
+    flight surgeon / mission control or emergency services first.</div>
+    <div class="grid">
+      <div><label for="crew">Crew initials (not full name)</label><input id="crew" maxlength="12" placeholder="e.g. JG"></div>
+      <div><label for="module">Location / module</label>
+        <select id="module"><option>Not stated</option><option>Habitat</option><option>Lab module</option><option>Airlock</option><option>EVA / suit</option><option>Vehicle / capsule</option><option>Earth — home</option><option>Earth — other</option></select></div>
+      <div><label for="onset">When did it start?</label>
+        <select id="onset"><option>Not stated</option><option>Just now</option><option>Within the last hour</option><option>Earlier today</option><option>Yesterday</option><option>Days ago</option><option>Gradually over time</option></select></div>
+      <div><label for="duration">How long has it lasted?</label>
+        <select id="duration"><option>Not stated</option><option>Minutes</option><option>Under an hour</option><option>1–6 hours</option><option>6–24 hours</option><option>More than a day</option><option>Comes and goes</option></select></div>
+    </div>
+    <label for="severity">Self-rated severity: <b id="severity-val">0</b>/10 — <span id="severity-label">none reported</span></label>
+    <input type="range" id="severity" min="0" max="10" step="1" value="0">
+    <div>
+      <button class="chip sev-chip" data-sev="0">0 none</button>
+      <button class="chip sev-chip" data-sev="3">3 mild</button>
+      <button class="chip sev-chip" data-sev="5">5 moderate</button>
+      <button class="chip sev-chip" data-sev="7">7 severe</button>
+      <button class="chip sev-chip" data-sev="10">10 worst</button>
+    </div>
+    <p class="muted">Severity is your own rating to tell a professional — the
+    app does not score, triage or interpret it.</p>
+    <label for="sym-filter">Filter symptoms</label>
+    <input id="sym-filter" placeholder="Type to filter, e.g. headache">
+    <button class="btn" id="clear-filter">Clear filter</button>
+    <button class="btn danger" id="clear-symptoms">Untick all symptoms</button>
+    <p><b id="sym-count">0</b> <span class="muted">symptoms ticked</span></p>
+    <div id="symptom-list"></div>
+    <label for="notes">Notes in your own words (what happened, what changed)</label>
+    <textarea id="notes" placeholder="Plain facts only — a professional will interpret them."></textarea>
+    <button class="btn primary" id="build-report">Build report for a professional</button>
+    <button class="btn" id="copy-report-check">Copy report</button>
+  </section>
+
+  <!-- VITALS -->
+  <section class="panel" id="panel-vitals">
+    <div class="warn"><strong>Manual entry only.</strong> Type in readings
+    you measured with real equipment. This app does not measure anything,
+    does not connect to sensors, and does not interpret readings as normal
+    or abnormal — share them with a medical professional.</div>
+    <div class="grid">
+      <div><label for="v-hr">Heart rate (bpm)</label><input id="v-hr" inputmode="numeric" placeholder="e.g. 72"></div>
+      <div><label for="v-resp">Breathing rate (/min)</label><input id="v-resp" inputmode="numeric" placeholder="e.g. 14"></div>
+      <div><label for="v-sys">Blood pressure systolic</label><input id="v-sys" inputmode="numeric" placeholder="e.g. 120"></div>
+      <div><label for="v-dia">Blood pressure diastolic</label><input id="v-dia" inputmode="numeric" placeholder="e.g. 80"></div>
+      <div><label for="v-spo2">SpO2 (%)</label><input id="v-spo2" inputmode="numeric" placeholder="e.g. 98"></div>
+      <div><label for="v-temp">Temperature (°C)</label><input id="v-temp" inputmode="decimal" placeholder="e.g. 36.8"></div>
+      <div><label for="v-pain">Pain self-rating (0–10)</label><input id="v-pain" inputmode="numeric" placeholder="0–10"></div>
+      <div><label for="v-glucose">Glucose (mmol/L, if measured)</label><input id="v-glucose" inputmode="decimal" placeholder="optional"></div>
+      <div><label for="v-avpu">Responsiveness (AVPU, as observed)</label>
+        <select id="v-avpu"><option value="">Not recorded</option><option>Alert</option><option>Responds to Voice</option><option>Responds to Pain</option><option>Unresponsive</option></select></div>
+      <div><label for="v-time">Time of reading</label><input id="v-time" placeholder="HH:MM"></div>
+    </div>
+    <label for="v-notes">Vitals notes (device used, posture, anything relevant)</label>
+    <input id="v-notes" placeholder="e.g. wrist monitor, seated">
+    <p class="err" id="v-errors"></p>
+    <button class="btn primary" id="add-vitals">＋ Add vitals entry</button>
+    <button class="btn" id="v-now">Use current time</button>
+    <button class="btn" id="v-sample">Fill demo values</button>
+    <button class="btn" id="v-clear-form">Clear form</button>
+    <h2>Logged vitals</h2>
+    <div id="vitals-list"><p class="muted">No vitals logged yet.</p></div>
+  </section>
+
+  <!-- FIRST AID -->
+  <section class="panel" id="panel-firstaid">
+    <div class="alert"><strong>General first-aid education only</strong> —
+    the kind taught in public first-aid courses. It is <strong>not</strong>
+    medical advice for any specific person or situation, and not a
+    substitute for training or professional care. In an emergency contact
+    your flight surgeon / mission control or emergency services first,
+    and follow their instructions over anything written here.</div>
+    <div id="fa-chips"></div>
+    <div id="fa-list"></div>
+  </section>
+
+  <!-- ESCALATE -->
+  <section class="panel" id="panel-escalate">
+    <div class="alert"><strong>When in doubt, escalate.</strong> Contact
+    your flight surgeon / mission control medical team promptly about any
+    new, worsening or worrying symptoms. On Earth, call emergency services
+    (000 Australia / 911 USA / local number) for emergencies. This list is
+    general education, not triage — a professional decides urgency.</div>
+    <div class="card"><h2>Generally taught warning signs — seek urgent professional help</h2>
+      <ul id="red-flags"></ul>
+    </div>
+    <div class="card"><h2>Contact steps checklist</h2>
+      <div id="contact-steps"></div>
+      <button class="btn" id="reset-steps">Reset steps</button>
+    </div>
+    <div class="card"><h2>Record a contact</h2>
+      <div class="grid">
+        <div><label for="c-who">Who was contacted</label><input id="c-who" placeholder="e.g. Flight surgeon"></div>
+        <div><label for="c-method">Method</label>
+          <select id="c-method"><option>Voice loop / radio</option><option>Phone</option><option>Video call</option><option>Message / email</option><option>In person</option></select></div>
+        <div><label for="c-time">Time</label><input id="c-time" placeholder="HH:MM"></div>
+        <div><label for="c-outcome">What they advised (their words)</label><input id="c-outcome" placeholder="Record, don't interpret"></div>
+      </div>
+      <button class="btn primary" id="add-contact">＋ Add contact to log</button>
+      <button class="btn" id="c-now">Use current time</button>
+    </div>
+    <div class="card"><h2>Reporting script (your recorded facts)</h2>
+      <p class="muted">Read this to the professional. It contains only what
+      you ticked and typed — no diagnosis, no interpretation.</p>
+      <textarea id="script-out" readonly></textarea>
+      <button class="btn" id="refresh-script">Refresh script</button>
+      <button class="btn" id="copy-script">Copy script</button>
+    </div>
+  </section>
+
+  <!-- LOG -->
+  <section class="panel" id="panel-log">
+    <div class="warn"><strong>Export = your recorded facts</strong> with the
+    not-medical-advice disclaimer attached. Give it to a medical
+    professional; do not use it to self-diagnose or self-treat.</div>
+    <label for="report-out">Report preview</label>
+    <textarea id="report-out" readonly style="min-height:220px"></textarea>
+    <button class="btn" id="refresh-report">Refresh report</button>
+    <button class="btn" id="copy-log">Copy log</button>
+    <button class="btn primary" id="export-txt">⬇ Export .txt</button>
+    <button class="btn" id="export-json">⬇ Export .json</button>
+    <button class="btn" id="print-log">Print</button>
+    <button class="btn" id="load-demo-log">Load demo example</button>
+    <button class="btn danger" id="clear-log">Clear log entries</button>
+    <h2>Entries</h2>
+    <div id="log-list"><p class="muted">No entries yet.</p></div>
+  </section>
+
+  <!-- GUIDE -->
+  <section class="panel" id="panel-guide">
+    <div class="card"><h2>How to use</h2><figure class="xgo-diagram" aria-label="How Crew Medical Assistant works diagram"><h3>🧑‍🚀 How it works — picture guide</h3><svg viewBox="0 0 640 170" role="img" aria-label="Step flow: Check checklist then Record vitals then First aid steps then Escalate if needed"><title>Crew Medical Assistant step flow</title><text x="320" y="30" text-anchor="middle" fill="#bae6fd" font-size="17" font-weight="bold">Crew Medical Assistant: 4 easy steps</text><g><rect x="10" y="55" width="140" height="86" rx="16" fill="#0b2239" stroke="#67e8f9" stroke-width="2"/><circle cx="80" cy="82" r="17" fill="#7c3aed"/><text x="80" y="89" text-anchor="middle" fill="#fff" font-size="17" font-weight="bold">1</text><text x="80" y="122" text-anchor="middle" fill="#f8fbff" font-size="14" font-weight="bold">Check checklist</text></g><text x="160" y="105" text-anchor="middle" fill="#fbbf24" font-size="26" font-weight="bold">›</text><g><rect x="170" y="55" width="140" height="86" rx="16" fill="#0b2239" stroke="#67e8f9" stroke-width="2"/><circle cx="240" cy="82" r="17" fill="#7c3aed"/><text x="240" y="89" text-anchor="middle" fill="#fff" font-size="17" font-weight="bold">2</text><text x="240" y="122" text-anchor="middle" fill="#f8fbff" font-size="14" font-weight="bold">Record vitals</text></g><text x="320" y="105" text-anchor="middle" fill="#fbbf24" font-size="26" font-weight="bold">›</text><g><rect x="330" y="55" width="140" height="86" rx="16" fill="#0b2239" stroke="#67e8f9" stroke-width="2"/><circle cx="400" cy="82" r="17" fill="#7c3aed"/><text x="400" y="89" text-anchor="middle" fill="#fff" font-size="17" font-weight="bold">3</text><text x="400" y="122" text-anchor="middle" fill="#f8fbff" font-size="14" font-weight="bold">First aid steps</text></g><text x="480" y="105" text-anchor="middle" fill="#fbbf24" font-size="26" font-weight="bold">›</text><g><rect x="490" y="55" width="140" height="86" rx="16" fill="#0b2239" stroke="#67e8f9" stroke-width="2"/><circle cx="560" cy="82" r="17" fill="#7c3aed"/><text x="560" y="89" text-anchor="middle" fill="#fff" font-size="17" font-weight="bold">4</text><text x="560" y="122" text-anchor="middle" fill="#f8fbff" font-size="14" font-weight="bold">Escalate if needed</text></g></svg><figcaption>Follow steps 1 to 4 in order. Simulation / learning only — honest limits in this app still apply.</figcaption></figure>
+      <ul>
+        <li><b>Alert</b> — read the limits first. Emergencies: professionals first, app second.</li>
+        <li><b>Check</b> — tick symptoms you notice, rate severity yourself, add plain-fact notes.</li>
+        <li><b>Vitals</b> — type in readings you measured with real equipment.</li>
+        <li><b>First aid</b> — general education cards from public first-aid teaching.</li>
+        <li><b>Escalate</b> — warning-sign education, contact steps, reporting script.</li>
+        <li><b>Log</b> — preview, copy, export (.txt/.json) or print for a professional.</li>
+      </ul>
+    </div>
+    <div class="card"><h2>Honest limits</h2>
+      <ul>
+        <li>NOT medical advice, NOT diagnosis, NOT treatment, NOT triage.</li>
+        <li>No diagnosis output of any kind — it records and formats your words only.</li>
+        <li>No sensors, no monitoring, no alerts, no connection to mission control.</li>
+        <li>Offline and local only: no network, accounts or sending. Data stays in this browser until you clear it.</li>
+        <li>First-aid cards are general education, not instructions for a specific person.</li>
+        <li>Always follow your flight surgeon / doctor / emergency service over this app.</li>
+      </ul>
+    </div>
+    <div class="card"><h2>About</h2>
+      <p>Xgo Crew Medical Assistant v1000.0 by Joel Garland / Xgo.
+      Suggested price: <span class="price">US$19</span>.</p>
+      <button class="btn" id="copy-price">Copy price US$19</button>
+      <button class="btn" id="toggle-font">Toggle larger text</button>
+      <button class="btn" id="toggle-contrast">Toggle high contrast</button>
+      <button class="btn danger" id="clear-all-guide">Clear all my data</button>
+    </div>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* Xgo Crew Medical Assistant v1000.0 — educational checklist & log only.
+   NOT medical advice, diagnosis, treatment or triage. No diagnosis output.
+   Offline/local only: no network code anywhere in this file. */
+
+var DISCLAIMER = "NOT MEDICAL ADVICE - NOT A DIAGNOSIS - NOT TREATMENT. " +
+  "Educational checklist/log only. In an emergency contact your flight " +
+  "surgeon / mission control medical team, or emergency services " +
+  "(000 Australia / 911 USA / local number) immediately.";
+
+var SYMPTOMS = [
+  {id:"fatigue",cat:"General",label:"Fatigue / unusual tiredness"},
+  {id:"fever-feel",cat:"General",label:"Feeling feverish / chills"},
+  {id:"sweating",cat:"General",label:"Unusual sweating"},
+  {id:"appetite",cat:"General",label:"Loss of appetite"},
+  {id:"weight",cat:"General",label:"Unintended weight change"},
+  {id:"headache",cat:"Head & nerves",label:"Headache"},
+  {id:"dizziness",cat:"Head & nerves",label:"Dizziness / light-headedness"},
+  {id:"confusion",cat:"Head & nerves",label:"Confusion / trouble thinking"},
+  {id:"numbness",cat:"Head & nerves",label:"Numbness or tingling"},
+  {id:"weakness",cat:"Head & nerves",label:"Weakness in arm or leg"},
+  {id:"speech",cat:"Head & nerves",label:"Speech difficulty"},
+  {id:"vision",cat:"Eyes & ears",label:"Vision change / blurring"},
+  {id:"eye-pain",cat:"Eyes & ears",label:"Eye pain or redness"},
+  {id:"ear-pain",cat:"Eyes & ears",label:"Ear pain / pressure"},
+  {id:"hearing",cat:"Eyes & ears",label:"Hearing change / ringing"},
+  {id:"chest-pain",cat:"Chest & breathing",label:"Chest pain or pressure"},
+  {id:"breathless",cat:"Chest & breathing",label:"Shortness of breath"},
+  {id:"cough",cat:"Chest & breathing",label:"Cough"},
+  {id:"palpitations",cat:"Chest & breathing",label:"Racing / pounding heartbeat felt"},
+  {id:"wheeze",cat:"Chest & breathing",label:"Wheezing"},
+  {id:"nausea",cat:"Abdomen & digestion",label:"Nausea"},
+  {id:"vomiting",cat:"Abdomen & digestion",label:"Vomiting"},
+  {id:"abdo-pain",cat:"Abdomen & digestion",label:"Abdominal pain"},
+  {id:"diarrhoea",cat:"Abdomen & digestion",label:"Diarrhoea"},
+  {id:"constipation",cat:"Abdomen & digestion",label:"Constipation"},
+  {id:"urine",cat:"Abdomen & digestion",label:"Pain / difficulty urinating"},
+  {id:"rash",cat:"Skin",label:"Rash / skin change"},
+  {id:"itching",cat:"Skin",label:"Itching"},
+  {id:"swelling",cat:"Skin",label:"Swelling (face, lips, limb)"},
+  {id:"wound",cat:"Skin",label:"Cut / wound / burn"},
+  {id:"joint-pain",cat:"Muscles & bones",label:"Joint pain"},
+  {id:"muscle-pain",cat:"Muscles & bones",label:"Muscle pain / cramps"},
+  {id:"back-pain",cat:"Muscles & bones",label:"Back pain"},
+  {id:"injury",cat:"Muscles & bones",label:"Injury from a knock or fall"},
+  {id:"sleep",cat:"Mood & sleep",label:"Trouble sleeping"},
+  {id:"mood",cat:"Mood & sleep",label:"Low mood / anxiety"},
+  {id:"motion",cat:"Mood & sleep",label:"Motion sickness"},
+  {id:"sore-throat",cat:"General",label:"Sore throat / congestion"}
+];
+
+var FIRST_AID = [
+  {id:"bleeding",cat:"Bleeding",title:"Bleeding — general education",
+   points:["Public first-aid courses teach: apply firm, direct pressure to a bleeding wound with a clean dressing or cloth.",
+   "Keep pressure on and seek professional help promptly; note the time bleeding started for the professional.",
+   "If blood soaks through, courses teach adding another dressing on top rather than removing the first."]},
+  {id:"burns",cat:"Burns",title:"Burns — general education",
+   points:["Public guidance generally teaches cooling a burn under cool running water for at least 20 minutes where available.",
+   "Remove jewellery near the burn if it comes off easily; do not peel off stuck clothing.",
+   "Cover loosely with a clean non-stick dressing and get professional assessment."]},
+  {id:"choking",cat:"Airway",title:"Choking — general education",
+   points:["First-aid courses teach encouraging coughing if the person can cough, speak or breathe.",
+   "Trained responders are taught back blows and chest thrusts for a conscious adult who cannot breathe effectively.",
+   "Call emergency help / flight surgeon immediately — airway emergencies are time-critical."]},
+  {id:"cpr",cat:"Airway",title:"CPR & AED — training reminder",
+   points:["CPR is a trained skill: public courses teach calling for help, starting chest compressions, and using an AED if available.",
+   "This app does not teach or coach CPR. Get certified training and follow emergency-operator instructions in a real event.",
+   "Note the time events happened so professionals have an accurate timeline."]},
+  {id:"allergy",cat:"Allergy",title:"Allergic reaction — general education",
+   points:["Courses teach that swelling of lips/tongue, breathing difficulty or collapse after food, medicine or a sting is an emergency.",
+   "People prescribed an adrenaline auto-injector are taught to use it as their own plan directs and seek urgent help.",
+   "Record what was eaten/taken and when, for the professional."]},
+  {id:"fracture",cat:"Injury",title:"Suspected fracture / sprain — general education",
+   points:["General teaching: support the injured part in the position found and avoid moving it unnecessarily.",
+   "Cold packs and elevation are commonly taught for sprains, with a barrier between ice and skin.",
+   "Get professional assessment — only imaging and examination can tell what is injured."]},
+  {id:"eye",cat:"Injury",title:"Eye irritation / foreign body — general education",
+   points:["Public guidance generally teaches rinsing an irritated eye with clean water or saline and not rubbing it.",
+   "Do not try to remove an embedded object; shield the eye and seek professional care urgently.",
+   "Record what got in the eye and when."]},
+  {id:"heat",cat:"Environment",title:"Heat illness — general education",
+   points:["Courses teach moving to a cooler place, loosening clothing, and cooling with wet cloths/fanning.",
+   "Confusion, vomiting or collapse in heat is taught as an emergency — seek professional help immediately.",
+   "Record fluid intake and activity leading up to it."]},
+  {id:"cold",cat:"Environment",title:"Cold exposure — general education",
+   points:["General teaching: move to shelter, replace wet clothing, warm gradually with blankets.",
+   "Shivering stopping, confusion or drowsiness in the cold is taught as an emergency sign.",
+   "Avoid direct intense heat on numb skin."]},
+  {id:"hygiene",cat:"Prevention",title:"Hygiene in a closed habitat — education",
+   points:["Hand hygiene before eating and after toilet/waste handling is a core infection-control habit in closed environments.",
+   "Clean shared touch surfaces regularly and log cleaning in habitat records.",
+   "Report illness symptoms early so the medical team can advise the whole crew."]}
+];
+
+var RED_FLAGS = [
+  "Chest pain or pressure",
+  "Difficulty breathing, or lips/face looking blue or grey",
+  "Collapse, unresponsiveness, or seizure",
+  "Face/arm/leg weakness or speech difficulty (stroke warning signs)",
+  "Severe bleeding that will not stop with pressure",
+  "Swelling of lips/tongue or breathing trouble after food, medicine or a sting",
+  "Severe pain, severe headache, or repeated vomiting",
+  "Confusion, extreme drowsiness, or behaviour change",
+  "High fever with shivering, rash, or feeling very unwell",
+  "Any symptom rapidly getting worse, or anything that frightens you"
+];
+
+var CONTACT_STEPS = [
+  "Stop and make the area safe; sit or lie the person down if they feel faint.",
+  "Contact flight surgeon / mission control (or emergency services on Earth) now — do not finish the app first.",
+  "Say who you are, where you are, and read the reporting script.",
+  "Follow the professional's instructions over anything in this app.",
+  "Write down their advice and the time, in their words.",
+  "Keep logging symptoms/vitals only as the professional asks."
+];
+
+function severityLabel(n){
+  n = Number(n);
+  if(!isFinite(n) || n<=0) return "none reported";
+  if(n<=3) return "mild (self-rated)";
+  if(n<=6) return "moderate (self-rated)";
+  if(n<=8) return "severe (self-rated)";
+  return "worst imaginable (self-rated)";
+}
+function escapeHtml(s){
+  return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function symptomById(id){
+  for(var i=0;i<SYMPTOMS.length;i++) if(SYMPTOMS[i].id===id) return SYMPTOMS[i];
+  return null;
+}
+function filterSymptoms(q){
+  q = String(q||"").trim().toLowerCase();
+  if(!q) return SYMPTOMS.slice();
+  return SYMPTOMS.filter(function(s){
+    return (s.label+" "+s.cat).toLowerCase().indexOf(q)>=0;
+  });
+}
+function firstAidCats(){
+  var seen=[], out=["All"];
+  FIRST_AID.forEach(function(f){ if(seen.indexOf(f.cat)<0){seen.push(f.cat);out.push(f.cat);} });
+  return out;
+}
+function filterFirstAid(cat){
+  if(!cat || cat==="All") return FIRST_AID.slice();
+  return FIRST_AID.filter(function(f){return f.cat===cat;});
+}
+/* Entry-check only: catches typing slips (e.g. extra digit). It does NOT
+   interpret a reading as normal/abnormal or healthy/unhealthy. */
+var VITAL_BOUNDS = {hr:[10,300],resp:[1,80],sys:[40,300],dia:[20,200],
+  spo2:[10,100],temp:[25,45],pain:[0,10],glucose:[0.5,40]};
+function validateVitals(v){
+  var errors=[], any=false;
+  Object.keys(VITAL_BOUNDS).forEach(function(k){
+    var raw = v[k];
+    if(raw===""||raw==null) return;
+    any=true;
+    var n=Number(raw);
+    if(!isFinite(n)){ errors.push(k+": not a number — check typing."); return; }
+    var b=VITAL_BOUNDS[k];
+    if(n<b[0]||n>b[1]) errors.push(k+": "+raw+" looks like a typing slip (entry-check range "+b[0]+"–"+b[1]+"). Re-measure / re-type; this is not a medical interpretation.");
+  });
+  if(v.sys!==""&&v.sys!=null&&v.dia!==""&&v.dia!=null&&isFinite(Number(v.sys))&&isFinite(Number(v.dia))&&Number(v.dia)>=Number(v.sys))
+    errors.push("blood pressure: diastolic is not below systolic — check typing.");
+  if(!any && !v.avpu) errors.push("Enter at least one reading you measured, or record responsiveness.");
+  return errors;
+}
+function formatVitals(e){
+  var parts=[];
+  if(e.hr) parts.push("HR "+e.hr+" bpm");
+  if(e.sys||e.dia) parts.push("BP "+(e.sys||"?")+"/"+(e.dia||"?"));
+  if(e.spo2) parts.push("SpO2 "+e.spo2+"%");
+  if(e.temp) parts.push("Temp "+e.temp+" °C");
+  if(e.resp) parts.push("Resp "+e.resp+"/min");
+  if(e.pain!==""&&e.pain!=null&&e.pain!==undefined&&e.pain!=="") parts.push("Pain self-rating "+e.pain+"/10");
+  if(e.glucose) parts.push("Glucose "+e.glucose+" mmol/L");
+  if(e.avpu) parts.push("AVPU: "+e.avpu);
+  return parts.join(" · ") || "(no readings recorded)";
+}
+function buildReport(state){
+  var lines=[];
+  lines.push("XGO CREW MEDICAL ASSISTANT v1000.0 — SELF-REPORT LOG");
+  lines.push(DISCLAIMER);
+  lines.push("This log records what the crew member ticked and typed. It contains no diagnosis and no treatment recommendation.");
+  lines.push("");
+  lines.push("Crew initials: "+(state.crew||"(not stated)"));
+  lines.push("Location/module: "+(state.module||"Not stated"));
+  lines.push("Onset: "+(state.onset||"Not stated")+" | Duration: "+(state.duration||"Not stated"));
+  lines.push("Self-rated severity: "+state.severity+"/10 ("+severityLabel(state.severity)+")");
+  lines.push("");
+  lines.push("Symptoms ticked ("+state.symptoms.length+"):");
+  if(state.symptoms.length===0) lines.push("- (none ticked)");
+  state.symptoms.forEach(function(id){
+    var s=symptomById(id);
+    lines.push("- "+(s?s.label+" ["+s.cat+"]":id));
+  });
+  lines.push("");
+  lines.push("Notes (crew member's own words):");
+  lines.push(state.notes||"(none)");
+  lines.push("");
+  lines.push("Vitals entries (manually entered, not interpreted):");
+  var vitals=state.entries.filter(function(e){return e.type==="vitals";});
+  if(vitals.length===0) lines.push("- (none logged)");
+  vitals.forEach(function(e){ lines.push("- "+(e.time||"time not stated")+": "+formatVitals(e)+(e.notes?" — "+e.notes:"")); });
+  lines.push("");
+  lines.push("Professional contacts recorded:");
+  var contacts=state.entries.filter(function(e){return e.type==="contact";});
+  if(contacts.length===0) lines.push("- (none recorded — contact a professional promptly)");
+  contacts.forEach(function(e){ lines.push("- "+(e.time||"time not stated")+": "+e.who+" via "+e.method+(e.outcome?" — advised: "+e.outcome:"")); });
+  lines.push("");
+  lines.push(DISCLAIMER);
+  return lines.join("\n");
+}
+function buildScript(state){
+  var labels=state.symptoms.map(function(id){var s=symptomById(id);return s?s.label:id;});
+  var last=null;
+  state.entries.forEach(function(e){ if(e.type==="vitals") last=e; });
+  return "Hello, this is crew "+(state.crew||"(initials)")+" in "+(state.module||"Not stated")+". "+
+    "I am reporting symptoms for your assessment — I have not self-diagnosed. "+
+    "Onset: "+(state.onset||"Not stated")+". Duration: "+(state.duration||"Not stated")+". "+
+    "My self-rated severity is "+state.severity+"/10. "+
+    "Symptoms I notice: "+(labels.length?labels.join("; "):"none ticked yet")+". "+
+    (last?("Latest vitals I measured at "+(last.time||"time not stated")+": "+formatVitals(last)+". "):"I have no vitals logged yet. ")+
+    (state.notes?("Notes: "+state.notes+" "):"")+
+    "Please advise what to do next.";
+}
+function demoState(){
+  return {crew:"DEMO",module:"Habitat",onset:"Earlier today",duration:"1–6 hours",
+    severity:4,symptoms:["headache","fatigue","motion"],
+    notes:"DEMO EXAMPLE ONLY - fictional practice entry. Headache after exercise session; resting and reporting to flight surgeon.",
+    entries:[
+      {type:"vitals",time:"09:15",hr:"78",sys:"118",dia:"76",spo2:"98",temp:"36.7",resp:"14",pain:"4",glucose:"",avpu:"Alert",notes:"demo values, seated"},
+      {type:"contact",time:"09:20",who:"Flight surgeon (demo)",method:"Voice loop / radio",outcome:"Demo only - record the professional's real words here"}
+    ]};
+}
+
+var api={DISCLAIMER:DISCLAIMER,SYMPTOMS:SYMPTOMS,FIRST_AID:FIRST_AID,
+  RED_FLAGS:RED_FLAGS,CONTACT_STEPS:CONTACT_STEPS,VITAL_BOUNDS:VITAL_BOUNDS,
+  severityLabel:severityLabel,escapeHtml:escapeHtml,symptomById:symptomById,
+  filterSymptoms:filterSymptoms,firstAidCats:firstAidCats,
+  filterFirstAid:filterFirstAid,validateVitals:validateVitals,
+  formatVitals:formatVitals,buildReport:buildReport,buildScript:buildScript,
+  demoState:demoState};
+if(typeof globalThis!=="undefined") globalThis.XgoCrewMedical=api;
+
+/* ---------- Browser UI (guarded so tests can load pure logic) ---------- */
+if(typeof document!=="undefined"){
+  var KEY="xgo-crew-medical-v1000";
+  var state={crew:"",module:"Not stated",onset:"Not stated",duration:"Not stated",
+    severity:0,symptoms:[],notes:"",entries:[]};
+  function $(id){return document.getElementById(id);}
+  function toast(msg){var t=$("toast");t.textContent=msg;t.style.display="block";
+    setTimeout(function(){t.style.display="none";},2600);}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+  function load(){try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);
+    if(p&&typeof p==="object")state=Object.assign(state,p);}}catch(e){}}
+  function nowTime(){var d=new Date();
+    return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");}
+  function copyText(text,msg){
+    function done(){toast(msg||"Copied.");}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done,function(){fallback();});
+    }else fallback();
+    function fallback(){var ta=document.createElement("textarea");ta.value=text;
+      document.body.appendChild(ta);ta.select();
+      try{document.execCommand("copy");done();}catch(e){toast("Copy failed — select the text manually.");}
+      document.body.removeChild(ta);}
+  }
+  function download(name,text,type){
+    var blob=new Blob([text],{type:type||"text/plain"});
+    var url=URL.createObjectURL(blob);var a=document.createElement("a");
+    a.href=url;a.download=name;document.body.appendChild(a);a.click();
+    document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(url);},500);
+    toast("Exported "+name);
+  }
+  function showPanel(name){
+    document.querySelectorAll(".panel").forEach(function(p){
+      p.classList.toggle("active",p.id==="panel-"+name);});
+    document.querySelectorAll(".rail button").forEach(function(b){
+      b.classList.toggle("active",b.getAttribute("data-panel")===name);});
+    window.scrollTo(0,0); refresh();
+  }
+  function renderSymptoms(){
+    var q=$("sym-filter").value, list=filterSymptoms(q), html="", lastCat="";
+    list.forEach(function(s){
+      if(s.cat!==lastCat){lastCat=s.cat;html+="<h3>"+escapeHtml(s.cat)+"</h3>";}
+      var checked=state.symptoms.indexOf(s.id)>=0?" checked":"";
+      html+='<label class="sym"><input type="checkbox" data-sym="'+s.id+'"'+checked+
+        '><span>'+escapeHtml(s.label)+'<small>'+escapeHtml(s.cat)+'</small></span></label>';
+    });
+    $("symptom-list").innerHTML=html||'<p class="muted">No symptoms match that filter.</p>';
+    document.querySelectorAll("[data-sym]").forEach(function(cb){
+      cb.addEventListener("change",function(){
+        var id=cb.getAttribute("data-sym");
+        if(cb.checked&&state.symptoms.indexOf(id)<0)state.symptoms.push(id);
+        if(!cb.checked)state.symptoms=state.symptoms.filter(function(x){return x!==id;});
+        save();refresh();
+      });
+    });
+  }
+  function renderFirstAid(cat){
+    document.querySelectorAll("#fa-chips .chip").forEach(function(c){
+      c.classList.toggle("active",c.getAttribute("data-cat")===cat);});
+    $("fa-list").innerHTML=filterFirstAid(cat).map(function(f){
+      return '<div class="card"><b>'+escapeHtml(f.title)+'</b> <span class="muted">['+escapeHtml(f.cat)+']</span>'+
+      '<div class="fa-detail" id="fa-'+f.id+'"><ul>'+
+      f.points.map(function(p){return "<li>"+escapeHtml(p)+"</li>";}).join("")+
+      '</ul><p class="muted">General education only — follow a professional\'s instructions for any real person.</p></div>'+
+      '<button class="btn fa-toggle" data-fa="'+f.id+'">Show / hide</button></div>';
+    }).join("");
+    document.querySelectorAll(".fa-toggle").forEach(function(b){
+      b.addEventListener("click",function(){
+        $("fa-"+b.getAttribute("data-fa")).classList.toggle("open");});
+    });
+  }
+  function renderEntries(){
+    var vitals=state.entries.filter(function(e){return e.type==="vitals";});
+    $("vitals-list").innerHTML=vitals.length?vitals.map(function(e){
+      var idx=state.entries.indexOf(e);
+      return '<div class="entry"><button class="btn danger del-entry" data-idx="'+idx+'">Delete</button>'+
+        "<b>"+escapeHtml(e.time||"time not stated")+"</b> — "+escapeHtml(formatVitals(e))+
+        (e.notes?"<br><span class='muted'>"+escapeHtml(e.notes)+"</span>":"")+"</div>";
+    }).join(""):'<p class="muted">No vitals logged yet.</p>';
+    $("log-list").innerHTML=state.entries.length?state.entries.map(function(e,i){
+      var body=e.type==="vitals"?("Vitals "+escapeHtml(e.time||"")+": "+escapeHtml(formatVitals(e)))
+        :("Contact "+escapeHtml(e.time||"")+": "+escapeHtml(e.who)+" via "+escapeHtml(e.method)+
+          (e.outcome?" — advised: "+escapeHtml(e.outcome):""));
+      return '<div class="entry"><button class="btn danger del-entry" data-idx="'+i+'">Delete</button>'+body+"</div>";
+    }).join(""):'<p class="muted">No entries yet.</p>';
+    document.querySelectorAll(".del-entry").forEach(function(b){
+      b.addEventListener("click",function(){
+        state.entries.splice(Number(b.getAttribute("data-idx")),1);
+        save();renderEntries();refresh();toast("Entry deleted.");});
+    });
+  }
+  function syncForm(){
+    $("crew").value=state.crew||"";$("module").value=state.module||"Not stated";
+    $("onset").value=state.onset||"Not stated";$("duration").value=state.duration||"Not stated";
+    $("severity").value=state.severity;$("notes").value=state.notes||"";
+  }
+  function refresh(){
+    $("severity-val").textContent=state.severity;
+    $("severity-label").textContent=severityLabel(state.severity);
+    $("sym-count").textContent=state.symptoms.length;
+    $("stat-symptoms").textContent=state.symptoms.length;
+    $("stat-severity").textContent=state.severity;
+    $("stat-vitals").textContent=state.entries.filter(function(e){return e.type==="vitals";}).length;
+    $("stat-log").textContent=state.entries.length;
+    $("report-out").value=buildReport(state);
+    $("script-out").value=buildScript(state);
+    document.querySelectorAll(".sev-chip").forEach(function(c){
+      c.classList.toggle("active",Number(c.getAttribute("data-sev"))===Number(state.severity));});
+  }
+  function clearAll(){
+    state={crew:"",module:"Not stated",onset:"Not stated",duration:"Not stated",
+      severity:0,symptoms:[],notes:"",entries:[]};
+    try{localStorage.removeItem(KEY);}catch(e){}
+    syncForm();renderSymptoms();renderEntries();refresh();
+    toast("All local data cleared.");
+  }
+  function loadDemo(){
+    state=demoState();save();syncForm();renderSymptoms();renderEntries();refresh();
+    toast("Demo example loaded — fictional practice data.");
+  }
+
+  load();
+  document.querySelectorAll(".rail button").forEach(function(b){
+    b.addEventListener("click",function(){showPanel(b.getAttribute("data-panel"));});
+  });
+  $("go-checklist").addEventListener("click",function(){showPanel("checklist");});
+  $("go-escalate").addEventListener("click",function(){showPanel("escalate");});
+  $("go-firstaid").addEventListener("click",function(){showPanel("firstaid");});
+  $("load-demo").addEventListener("click",loadDemo);
+  $("load-demo-log").addEventListener("click",loadDemo);
+  $("clear-all-home").addEventListener("click",clearAll);
+  $("clear-all-guide").addEventListener("click",clearAll);
+
+  ["crew","module","onset","duration","notes"].forEach(function(id){
+    $(id).addEventListener("input",function(){state[id]=$(id).value;save();refresh();});
+    $(id).addEventListener("change",function(){state[id]=$(id).value;save();refresh();});
+  });
+  $("severity").addEventListener("input",function(){
+    state.severity=Number($("severity").value);save();refresh();});
+  document.querySelectorAll(".sev-chip").forEach(function(c){
+    c.addEventListener("click",function(){
+      state.severity=Number(c.getAttribute("data-sev"));
+      $("severity").value=state.severity;save();refresh();});
+  });
+  $("sym-filter").addEventListener("input",renderSymptoms);
+  $("clear-filter").addEventListener("click",function(){$("sym-filter").value="";renderSymptoms();});
+  $("clear-symptoms").addEventListener("click",function(){
+    state.symptoms=[];save();renderSymptoms();refresh();toast("Symptoms unticked.");});
+  $("build-report").addEventListener("click",function(){refresh();showPanel("log");});
+  $("copy-report-check").addEventListener("click",function(){copyText(buildReport(state),"Report copied.");});
+
+  $("v-now").addEventListener("click",function(){$("v-time").value=nowTime();});
+  $("c-now").addEventListener("click",function(){$("c-time").value=nowTime();});
+  $("v-sample").addEventListener("click",function(){
+    $("v-hr").value="72";$("v-resp").value="14";$("v-sys").value="120";$("v-dia").value="80";
+    $("v-spo2").value="98";$("v-temp").value="36.8";$("v-pain").value="2";$("v-glucose").value="";
+    $("v-avpu").value="Alert";$("v-time").value=nowTime();$("v-notes").value="DEMO values - replace with real measured readings";
+    toast("Demo values filled — replace with real readings.");});
+  $("v-clear-form").addEventListener("click",function(){
+    ["v-hr","v-resp","v-sys","v-dia","v-spo2","v-temp","v-pain","v-glucose","v-time","v-notes"]
+      .forEach(function(id){$(id).value="";});
+    $("v-avpu").value="";$("v-errors").textContent="";});
+  $("add-vitals").addEventListener("click",function(){
+    var e={type:"vitals",hr:$("v-hr").value.trim(),resp:$("v-resp").value.trim(),
+      sys:$("v-sys").value.trim(),dia:$("v-dia").value.trim(),spo2:$("v-spo2").value.trim(),
+      temp:$("v-temp").value.trim(),pain:$("v-pain").value.trim(),glucose:$("v-glucose").value.trim(),
+      avpu:$("v-avpu").value,time:$("v-time").value.trim()||nowTime(),notes:$("v-notes").value.trim()};
+    var errors=validateVitals(e);
+    if(errors.length){$("v-errors").textContent=errors.join("\n");return;}
+    $("v-errors").textContent="";
+    state.entries.push(e);save();renderEntries();refresh();
+    toast("Vitals entry logged (not interpreted).");});
+
+  $("fa-chips").innerHTML=firstAidCats().map(function(c){
+    return '<button class="chip" data-cat="'+escapeHtml(c)+'">'+escapeHtml(c)+"</button>";}).join("");
+  document.querySelectorAll("#fa-chips .chip").forEach(function(c){
+    c.addEventListener("click",function(){renderFirstAid(c.getAttribute("data-cat"));});});
+  renderFirstAid("All");
+
+  $("red-flags").innerHTML=RED_FLAGS.map(function(r){return "<li>"+escapeHtml(r)+"</li>";}).join("");
+  $("contact-steps").innerHTML=CONTACT_STEPS.map(function(s,i){
+    return '<label class="sym"><input type="checkbox" class="step"><span>'+(i+1)+". "+escapeHtml(s)+"</span></label>";}).join("");
+  $("reset-steps").addEventListener("click",function(){
+    document.querySelectorAll(".step").forEach(function(c){c.checked=false;});
+    toast("Contact steps reset.");});
+  $("add-contact").addEventListener("click",function(){
+    var who=$("c-who").value.trim();
+    if(!who){toast("Enter who was contacted first.");return;}
+    state.entries.push({type:"contact",who:who,method:$("c-method").value,
+      time:$("c-time").value.trim()||nowTime(),outcome:$("c-outcome").value.trim()});
+    save();renderEntries();refresh();toast("Contact recorded in log.");});
+  $("refresh-script").addEventListener("click",function(){refresh();toast("Script refreshed.");});
+  $("copy-script").addEventListener("click",function(){copyText(buildScript(state),"Script copied.");});
+
+  $("refresh-report").addEventListener("click",function(){refresh();toast("Report refreshed.");});
+  $("copy-log").addEventListener("click",function(){copyText(buildReport(state),"Log copied.");});
+  $("export-txt").addEventListener("click",function(){
+    download("xgo-crew-medical-log.txt",buildReport(state));});
+  $("export-json").addEventListener("click",function(){
+    download("xgo-crew-medical-log.json",
+      JSON.stringify({app:"Xgo Crew Medical Assistant v1000.0",disclaimer:DISCLAIMER,state:state},null,2),
+      "application/json");});
+  $("print-log").addEventListener("click",function(){window.print();});
+  $("clear-log").addEventListener("click",function(){
+    state.entries=[];save();renderEntries();refresh();toast("Log entries cleared.");});
+
+  $("copy-price").addEventListener("click",function(){copyText("US$19","Price copied: US$19");});
+  $("toggle-font").addEventListener("click",function(){
+    document.body.classList.toggle("big");toast("Text size toggled.");});
+  $("toggle-contrast").addEventListener("click",function(){
+    document.body.classList.toggle("contrast");toast("Contrast toggled.");});
+
+  function tick(){var d=new Date();
+    $("clock").textContent=d.toLocaleDateString()+" "+nowTime();}
+  tick();setInterval(tick,30000);
+  syncForm();renderSymptoms();renderEntries();refresh();
+}
+</script>
+</body>
+</html>
