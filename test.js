@@ -38,7 +38,7 @@ includes("LICENSE Xgo", license, "Xgo");
 includes("LICENSE not medical advice", license, "NOT medical advice");
 includes("LICENSE no diagnosis output", license, "no\ndiagnosis output");
 includes("README title/version", readme, "Xgo Crew Medical Assistant v1000.0");
-includes("README US$19", readme, "US$19");
+includes("README A$20/month", readme, "A$20/month");
 includes("README NOT medical advice", readme, "NOT medical advice");
 includes("README no diagnosis", readme, "no diagnosis");
 includes("README emergency flight surgeon", readme, "flight\n  surgeon");
@@ -83,7 +83,7 @@ includes("rail fixed left", html, "position:fixed;left:0");
  "print-log", "load-demo-log", "clear-log", "log-list",
  "copy-price", "toggle-font", "toggle-contrast", "clear-all-guide", "toast"
 ].forEach(id => includes("element #" + id, html, 'id="' + id + '"'));
-includes("US$19 in page", html, "US$19");
+includes("A$20/month in page", html, "A$20/month");
 includes("dark terminal bg", html, "--bg:#070b10");
 includes("box-sizing in line", html, "box-sizing:border-box");
 includes("phone media query", html, "@media(max-width:430px)");
@@ -120,10 +120,13 @@ const lower = html.toLowerCase();
   excludes("no diagnosis/treatment phrase: " + p, lower, p));
 
 /* ---- Offline / no network / no external anything ---- */
-excludes("no http links", lower, "http://");
-excludes("no https links", lower, "https://");
+const lowerNoPayment = lower.replace(/https:\/\/(?:buy\.stripe\.com|checkout\.stripe\.com|www\.paypal\.com)\/[^\s\"'<]+/g, "");
+excludes("no http links except Stripe/PayPal subscription", lowerNoPayment, "http://");
+excludes("no https links except Stripe/PayPal subscription", lowerNoPayment, "https://");
+check("subscription-only Stripe+PayPal buttons present", html.includes('id="xgo-subscribe"') && html.includes('Subscribe with Stripe — A$20/month') && html.includes('Subscribe with PayPal — A$20/month') && !html.includes('Buy Now'));
+check("subscription-only Stripe+PayPal buttons present", html.includes('id="xgo-subscribe"') && html.includes('Subscribe with Stripe — A$20/month') && html.includes('Subscribe with PayPal — A$20/month') && !html.includes('Buy Now'));
 excludes("no external script src", lower, "<script src");
-excludes("no stylesheet link", lower, "<link");
+check("no stylesheet link (data favicon allowed)", !/<link(?![^>]*rel="icon")[^>]*rel="stylesheet"/.test(lower));
 excludes("no fetch", lower, "fetch(");
 excludes("no XMLHttpRequest", html, "XMLHttpRequest");
 excludes("no WebSocket", html, "WebSocket");
